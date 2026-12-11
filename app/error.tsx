@@ -1,0 +1,2 @@
+"use client";
+export default function ErrorPage({ reset }: { reset: () => void }) { return <div className="error-page"><span className="eyebrow">CONTENT MACHINE</span><h1>No pudimos cargar esta vista.</h1><p>Comprueba tu conexión y vuelve a intentarlo. Tus datos guardados se conservan.</p><button className="button primary" onClick={reset}>Volver a intentar</button><a className="text-link" href="/panel">Ir al inicio</a></div>; }

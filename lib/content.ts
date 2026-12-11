@@ -1,0 +1,12 @@
+import { z } from "zod";
+import { tones, languages } from "./brand";
+export const formats = ["instagram", "facebook", "linkedin", "video", "newsletter", "articulo"] as const;
+export const formatNames: Record<typeof formats[number], string> = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", video: "Video corto", newsletter: "Boletín", articulo: "Artículo" };
+export const statuses = ["borrador", "aprobado", "programado", "publicado"] as const;
+export const statusNames: Record<typeof statuses[number], string> = { borrador: "Borrador", aprobado: "Aprobado", programado: "Programado", publicado: "Publicado" };
+export const generateSchema = z.object({ title: z.string().trim().min(3).max(140), source: z.string().trim().min(30, "Escribe al menos 30 caracteres.").max(12000), formats: z.array(z.enum(formats)).min(1).max(6).refine(a => new Set(a).size === a.length), tone: z.enum(tones), language: z.enum(languages), mode: z.enum(["demo", "ai"]) }).strict();
+export type GenerateInput = z.infer<typeof generateSchema>;
+export const generatedSchema = z.object({ pieces: z.array(z.object({ format: z.enum(formats), title: z.string().min(1).max(180), body: z.string().min(1).max(20000) }).strict()).min(1).max(6) }).strict();
+export const editSchema = z.object({ title: z.string().trim().min(3).max(180), body: z.string().trim().min(5).max(20000), status: z.enum(statuses), scheduled_at: z.string().datetime().nullable(), timezone: z.string().max(80).refine(v => { try { new Intl.DateTimeFormat("es", { timeZone: v }); return true; } catch { return false; } }), revision: z.number().int().min(1) }).strict().superRefine((v, ctx) => { if (v.status === "programado" && (!v.scheduled_at || Date.parse(v.scheduled_at) <= Date.now())) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["scheduled_at"], message: "Selecciona una fecha y hora futuras para programar." }); });
+export type Piece = { id: string; project_id: string; title: string; body: string; format: typeof formats[number]; status: typeof statuses[number]; mode: "demo" | "ai"; scheduled_at: string | null; timezone: string; created_at: string; updated_at: string; revision: number; source: string; project_title: string; tone: string; language: string };
+export type Version = { id: string; title: string; body: string; revision: number; created_at: string };

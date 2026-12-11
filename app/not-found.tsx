@@ -1,0 +1,1 @@
+export default function NotFound() { return <main className="error-page"><span className="eyebrow">CONTENT MACHINE · 404</span><h1>Esta página no está en tu espacio.</h1><p>Vuelve a la vista general para continuar.</p><a className="button primary" href="/panel">Ir al inicio</a></main>; }
